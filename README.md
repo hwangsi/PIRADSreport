@@ -4,6 +4,8 @@
 
 Single-file HTML tool for structured prostate MRI reporting. No server, no install, no dependencies — open the file in a browser and start reporting.
 
+> **Disclaimer:** Research prototype; not for clinical use with real patient data pending institutional review.
+
 ---
 
 ## Tool
@@ -11,27 +13,27 @@ Single-file HTML tool for structured prostate MRI reporting. No server, no insta
 ### Prostate MRI Structured Report · PI-RADS v2.1
 **File:** `prostate_pirads_tool.html`
 
-PI-RADS v2.1 기반 전립선 MRI 판독문 자동 생성 도구.
+Automatic prostate MRI report generator based on PI-RADS v2.1.
 
 **Features**
-- **PI-RADS v2.1 38-섹터 맵** — Base / Mid / Apex 3패널, SVG axial diagram, 해부학적 배치 (Ant ↑ · Post ↓ · R ← → L), 클릭으로 다중 섹터 선택
-- **Zone 색상 구분** — PZ (blue) · TZ (green) · CZ (purple) · AFS (gray)
-- **Volume / PSAD 실시간 자동계산** — Ellipsoid formula (L × W × H × 0.52 / 1000)
-- **PI-RADS 점수 수동 입력** (드롭다운 1–5), EPE 3단계 (none / possible / definite)
-- **Index lesion 자동 산정** — PI-RADS 점수 내림차순 → 동점 시 최대 길이 내림차순
-- **판독문 원클릭 생성** — 병원 정상 판독지 형식(`prostate.txt`) 1:1 출력, 클립보드 복사
-- **Validation** — 섹터 미선택 / 점수 미입력 / 길이 미입력 오류 다이얼로그
-- **localStorage 영속화** (`prostateReport_v1`) · 새로고침 후 전체 복원
-- **다크 / 라이트 테마** 토글 (기본: 다크)
-- **모바일 대응** — viewport meta, 터치타깃 ≥ 44 px, 수평 스크롤 섹터 맵
+- **PI-RADS v2.1 38-sector map** — Base / Mid / Apex 3-panel layout, SVG axial diagram, anatomical orientation (Ant ↑ · Post ↓ · R ← → L), click to select multiple sectors
+- **Zone color coding** — PZ (blue) · TZ (green) · CZ (purple) · AFS (gray)
+- **Real-time Volume / PSAD auto-calculation** — Ellipsoid formula (L × W × H × 0.52 / 1000)
+- **Manual PI-RADS score entry** (dropdown 1–5), EPE 3 levels (none / possible / definite)
+- **Automatic index lesion selection** — descending PI-RADS score → ties broken by descending maximal length
+- **One-click report generation** — 1:1 output in the hospital's standard report format (`prostate.txt`), copy to clipboard
+- **Validation** — error dialogs for missing sector selection / missing score / missing length
+- **localStorage persistence** (`prostateReport_v1`) · full restore after refresh
+- **Dark / light theme** toggle (default: dark)
+- **Mobile support** — viewport meta, touch targets ≥ 44 px, horizontally scrollable sector map
 
 **Sections**
-| Tab | 섹션 |
-|-----|------|
+| Tab | Sections |
+|-----|----------|
 | Prostate | Clinical Information · Techniques · Measurements · PI-RADS Lesions |
 | Other findings | SVI · Bladder · Adjacent organ · LN · Bone · Miscellaneous |
 
-**Report format (출력 예시)**
+**Report format (example output)**
 ```
 == Finding
 
@@ -72,7 +74,7 @@ Index lesion of PIRADS score 4 at Rt base PZpm, Rt base PZpl with no extra-prost
 
 ---
 
-## PI-RADS v2.1 섹터 맵 구조
+## PI-RADS v2.1 Sector Map Structure
 
 ```
           ← R            L →
@@ -84,8 +86,8 @@ Post ↓ [  PZpm·R (×2)     ][  PZpm·L (×2)     ]
 ```
 
 - **Base**: 14 sectors (PZa, PZpm, PZpl, TZa, TZp, CZ, AFS × R/L)
-- **Mid**: 12 sectors (CZ 없음)
-- **Apex**: 12 sectors (CZ 없음)
+- **Mid**: 12 sectors (no CZ)
+- **Apex**: 12 sectors (no CZ)
 - **Total**: 38 prostate sectors
 
 ---
@@ -93,25 +95,25 @@ Post ↓ [  PZpm·R (×2)     ][  PZpm·L (×2)     ]
 ## Usage
 
 ```
-# 브라우저에서 직접 열기 (네트워크 불필요)
+# Open directly in a browser (no network required)
 open prostate_pirads_tool.html
 ```
 
-- 외부 CDN / 프레임워크 **없음** — 순수 HTML + Vanilla JS/CSS
-- 오프라인 완전 동작
-- PHI(환자 정보) 서버 전송 없음 — 모든 데이터는 로컬 `localStorage`에만 저장
+- **No** external CDN / framework — pure HTML + Vanilla JS/CSS
+- Fully functional offline
+- No PHI (patient information) sent to any server — all data is stored only in local `localStorage`
 
 ---
 
 ## Tech
 
-| 항목 | 내용 |
-|------|------|
-| 언어 | HTML5 · CSS3 · Vanilla JS (ES6+) |
-| 의존성 | 없음 (zero external dependencies) |
-| 저장 | localStorage (key: `prostateReport_v1`, `prostateTool_theme`) |
-| 지원 브라우저 | Chrome · Edge · Safari · Firefox (최신 버전) |
-| 모바일 | iOS Safari · Android Chrome |
+| Item | Details |
+|------|---------|
+| Language | HTML5 · CSS3 · Vanilla JS (ES6+) |
+| Dependencies | None (zero external dependencies) |
+| Storage | localStorage (key: `prostateReport_v1`, `prostateTool_theme`) |
+| Supported browsers | Chrome · Edge · Safari · Firefox (latest versions) |
+| Mobile | iOS Safari · Android Chrome |
 
 ---
 
