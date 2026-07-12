@@ -1,4 +1,4 @@
-# GUreport — Prostate MRI Structured Report · PI-RADS v2.1
+# PIRADSreport — Prostate MRI Structured Report · PI-RADS v2.1
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
