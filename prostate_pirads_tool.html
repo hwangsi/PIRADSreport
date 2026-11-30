@@ -741,7 +741,10 @@ function deepMerge(target, source) {
 
 function loadState() {
   try {
-    const s = localStorage.getItem('prostateReport_v1');
+    // Clear legacy persistent data (previous versions stored it in localStorage)
+    try { localStorage.removeItem('prostateReport_v1'); } catch(e) {}
+    // sessionStorage: kept on refresh, cleared when the tab/window is closed
+    const s = sessionStorage.getItem('prostateReport_v1');
     if (s) {
       state = deepMerge(JSON.parse(JSON.stringify(defaultState)), JSON.parse(s));
       // migrate old string format for other findings
@@ -753,7 +756,7 @@ function loadState() {
 }
 
 function saveState() {
-  try { localStorage.setItem('prostateReport_v1', JSON.stringify(state)); } catch(e) {}
+  try { sessionStorage.setItem('prostateReport_v1', JSON.stringify(state)); } catch(e) {}
 }
 
 // =====================================================================
