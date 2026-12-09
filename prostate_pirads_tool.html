@@ -300,6 +300,12 @@ textarea:focus { outline:none;box-shadow:0 0 0 3px rgba(10,132,255,.45); }
   background:var(--blue-bg);color:var(--blue);
   font-size:11px;font-weight:600;padding:3px 8px;border-radius:12px;
 }
+.whole-gland-toggle {
+  display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;
+  font-size:13px;font-weight:600;color:var(--label1);cursor:pointer;user-select:none;
+}
+.whole-gland-toggle input { width:16px;height:16px;cursor:pointer; }
+.sector-panels.disabled { opacity:.35;pointer-events:none; }
 .sector-chip-empty { font-size:12px;color:var(--label3);font-style:italic; }
 
 /* ===== CALC DISPLAY ===== */
@@ -722,7 +728,16 @@ const defaultState = {
 };
 
 function defaultLesion() {
-  return { sectors: [], pirads: '', maxLength: '', epe: 'none', comment: '' };
+  return { sectors: [], wholeGland: false, pirads: '', maxLength: '', epe: 'none', comment: '' };
+}
+
+// Location helpers: "whole gland" overrides individual sector selection
+function hasLocation(les) {
+  return !!les.wholeGland || les.sectors.length > 0;
+}
+function locationString(les) {
+  if (les.wholeGland) return 'whole gland';
+  return sortSectors(les.sectors).map(k => sectorLabel(k)).join(', ');
 }
 
 let state = JSON.parse(JSON.stringify(defaultState));
@@ -807,7 +822,7 @@ function updateCalcDisplay() {
 function getIndexLesionIdx() {
   const candidates = state.lesions
     .map((l, i) => ({...l, _i: i}))
-    .filter(l => l.pirads !== '' || l.sectors.length > 0);
+    .filter(l => l.pirads !== '' || hasLocation(l));
   if (candidates.length === 0) return -1;
   candidates.sort((a, b) => {
     const sa = parseInt(a.pirads) || 0, sb = parseInt(b.pirads) || 0;
@@ -910,7 +925,8 @@ function piradsBadgeClass(score) {
   return '';
 }
 
-function renderChipsHtml(sectors) {
+function renderChipsHtml(sectors, wholeGland) {
+  if (wholeGland) return '<span class="sector-chip">Whole gland</span>';
   const sorted = sortSectors(sectors);
   if (sorted.length === 0) return '<span class="sector-chip-empty">No sector selected</span>';
   return sorted.map(k => '<span class="sector-chip">' + sectorLabel(k) + '</span>').join('');
@@ -945,12 +961,14 @@ function renderLesionCard(idx) {
       '<tr>' +
         '<td class="lesion-label-cell">Location<br><span style="font-size:10px;font-weight:400;color:var(--label3)">(click cells)</span></td>' +
         '<td class="lesion-data-cell">' +
-          '<div class="sector-panels">' +
+          '<label class="whole-gland-toggle"><input type="checkbox"' + (les.wholeGland ? ' checked' : '') +
+            ' onchange="toggleWholeGland(' + idx + ',this.checked)"> Whole gland</label>' +
+          '<div class="sector-panels' + (les.wholeGland ? ' disabled' : '') + '" id="sector-panels-' + idx + '">' +
             renderSectorPanel('base', idx) +
             renderSectorPanel('mid', idx) +
             renderSectorPanel('apex', idx) +
           '</div>' +
-          '<div class="sector-chips" id="chips-' + idx + '">' + renderChipsHtml(les.sectors) + '</div>' +
+          '<div class="sector-chips" id="chips-' + idx + '">' + renderChipsHtml(les.sectors, les.wholeGland) + '</div>' +
         '</td>' +
       '</tr>' +
       '<tr>' +
@@ -1045,8 +1063,20 @@ function toggleSector(lidx, key) {
   });
   // Update chips display
   const chipsEl = document.getElementById('chips-' + lidx);
-  if (chipsEl) chipsEl.innerHTML = renderChipsHtml(les.sectors);
+  if (chipsEl) chipsEl.innerHTML = renderChipsHtml(les.sectors, les.wholeGland);
   saveState();
+}
+
+function toggleWholeGland(lidx, checked) {
+  const les = state.lesions[lidx];
+  if (!les) return;
+  les.wholeGland = checked;
+  const panels = document.getElementById('sector-panels-' + lidx);
+  if (panels) panels.classList.toggle('disabled', checked);
+  const chipsEl = document.getElementById('chips-' + lidx);
+  if (chipsEl) chipsEl.innerHTML = renderChipsHtml(les.sectors, les.wholeGland);
+  saveState();
+  state.lesions.forEach((_, i) => refreshLesionHeader(i));
 }
 
 // =====================================================================
@@ -1055,10 +1085,10 @@ function toggleSector(lidx, key) {
 function validateBeforeReport() {
   const errors = [];
   state.lesions.forEach((les, i) => {
-    const hasAnyInput = les.pirads !== '' || les.sectors.length > 0 || les.maxLength !== '';
+    const hasAnyInput = les.pirads !== '' || hasLocation(les) || les.maxLength !== '';
     if (hasAnyInput) {
-      if (les.sectors.length === 0)
-        errors.push('Abnormality No.' + (i+1) + ': location required (select at least one sector on the map)');
+      if (!hasLocation(les))
+        errors.push('Abnormality No.' + (i+1) + ': location required (select at least one sector on the map or check "Whole gland")');
       if (les.pirads === '')
         errors.push('Abnormality No.' + (i+1) + ': PI-RADS score required');
       if (les.maxLength === '')
@@ -1081,7 +1111,7 @@ function generateReport() {
 
   const vol = calcVolume();
   const psad = calcPSAD();
-  const validLesions = state.lesions.filter(les => les.pirads !== '' || les.sectors.length > 0);
+  const validLesions = state.lesions.filter(les => les.pirads !== '' || hasLocation(les));
 
   let r = '';
   r += '== Finding\n\n';
@@ -1116,8 +1146,7 @@ function generateReport() {
 
   if (validLesions.length > 0) {
     validLesions.forEach((les, i) => {
-      const sorted = sortSectors(les.sectors);
-      const locStr = sorted.map(k => sectorLabel(k)).join(', ');
+      const locStr = locationString(les);
       r += '\n Abnormality No.' + (i+1) + ': located at ' + locStr + '\n';
       r += ' PI-RADS score: ' + (les.pirads || '') + '\n';
       r += ' Maximal tumor length (mm): ' + (les.maxLength || '') + '\n';
@@ -1142,8 +1171,7 @@ function generateReport() {
   } else {
     const idxIdx = getIndexLesionIdx();
     const idxLes = state.lesions[idxIdx];
-    const sorted = sortSectors(idxLes.sectors);
-    const locStr = sorted.map(k => sectorLabel(k)).join(', ');
+    const locStr = locationString(idxLes);
     const epeMap = {none:'no', possible:'possible', definite:'definite'};
     const epeStr = epeMap[idxLes.epe] || 'no';
     r += 'Index lesion of PI-RADS score ' + idxLes.pirads + ' at ' + locStr + ' with ' + epeStr + ' extra-prostatic extension.\n';
