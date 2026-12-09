@@ -17,13 +17,14 @@ Automatic prostate MRI report generator based on PI-RADS v2.1.
 
 **Features**
 - **PI-RADS v2.1 38-sector map** — Base / Mid / Apex 3-panel layout, SVG axial diagram, anatomical orientation (Ant ↑ · Post ↓ · R ← → L), click to select multiple sectors
+- **Whole gland option** — per-lesion checkbox that replaces sector selection; the location is reported as "whole gland"
 - **Zone color coding** — PZ (blue) · TZ (green) · CZ (purple) · AFS (gray)
 - **Real-time Volume / PSAD auto-calculation** — Ellipsoid formula (L × W × H × 0.52 / 1000)
 - **Manual PI-RADS score entry** (dropdown 1–5), EPE 3 levels (none / possible / definite)
 - **Automatic index lesion selection** — descending PI-RADS score → ties broken by descending maximal length
 - **One-click report generation** — 1:1 output in the hospital's standard report format (`prostate.txt`), copy to clipboard
-- **Validation** — error dialogs for missing sector selection / missing score / missing length
-- **localStorage persistence** (`prostateReport_v1`) · full restore after refresh
+- **Validation** — error dialogs for missing location (sector or whole gland) / missing score / missing length
+- **Session-only persistence** — input is kept in `sessionStorage` (`prostateReport_v1`): restored after refresh, cleared when the tab/window is closed
 - **Dark / light theme** toggle (default: dark)
 - **Mobile support** — viewport meta, touch targets ≥ 44 px, horizontally scrollable sector map
 
@@ -101,7 +102,7 @@ open prostate_pirads_tool.html
 
 - **No** external CDN / framework — pure HTML + Vanilla JS/CSS
 - Fully functional offline
-- No PHI (patient information) sent to any server — all data is stored only in local `localStorage`
+- No PHI (patient information) sent to any server — report input is held only in the browser tab's `sessionStorage` and is cleared when the tab is closed
 
 ---
 
@@ -111,7 +112,7 @@ open prostate_pirads_tool.html
 |------|---------|
 | Language | HTML5 · CSS3 · Vanilla JS (ES6+) |
 | Dependencies | None (zero external dependencies) |
-| Storage | localStorage (key: `prostateReport_v1`, `prostateTool_theme`) |
+| Storage | sessionStorage (report input, key: `prostateReport_v1`) · localStorage (theme only, key: `prostateTool_theme`) |
 | Supported browsers | Chrome · Edge · Safari · Firefox (latest versions) |
 | Mobile | iOS Safari · Android Chrome |
 
