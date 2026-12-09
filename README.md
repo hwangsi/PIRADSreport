@@ -56,11 +56,11 @@ Estimated prostate volume (cc): 31.1 (45 × 38 × 35 mm)
 PSAD (ng/mL/cc): 0.20
 Membranous urethral length (mm): 14
 
-<PIRADS>
+<PI-RADS>
 Number of suspicious lesions: 1
 
  Abnormality No.1: located at Rt base PZpm, Rt base PZpl
- PIRADS score: 4
+ PI-RADS score: 4
  Maximal tumor length (mm): 12
  Extraprostatic extension: none
 
@@ -70,7 +70,7 @@ Seminal vesicle invasion: none
 
 == Conclusion
 
-Index lesion of PIRADS score 4 at Rt base PZpm, Rt base PZpl with no extra-prostatic extension.
+Index lesion of PI-RADS score 4 at Rt base PZpm, Rt base PZpl with no extra-prostatic extension.
 ```
 
 ---
